@@ -14,6 +14,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.metrolist.shared.ui.components.images.AsyncImage
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -349,6 +361,22 @@ fun HomeScreen(
                     .then(layoutTrackModifier)
                     .focusRestorer(),
             header = { horizontalShelves ->
+                if (!isTv) {
+                    item(key = "orelisse_home_identity") {
+                        OrelisseHomeIdentity(
+                            modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
+                        )
+                    }
+                    currentSong.value?.let { song ->
+                        item(key = "orelisse_last_played") {
+                            OrelisseLastPlayedCard(
+                                song = song,
+                                onPlay = { onHomeItemClick(song) },
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
@@ -542,5 +570,105 @@ private fun HomeSpeedDialSurpriseMenu(
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss) {
         MediaMenuSheetContent(model)
+    }
+}
+
+@Composable
+private fun OrelisseHomeIdentity(
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = "ORELISSE",
+            style = MaterialTheme.typography.displaySmall,
+            letterSpacing = 7.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "A quieter way to listen",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = "Good evening",
+            modifier = Modifier.padding(top = 12.dp),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@Composable
+private fun OrelisseLastPlayedCard(
+    song: SongItem,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)),
+        tonalElevation = 0.dp,
+        shadowElevation = 5.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            song.thumbnail?.let { artwork ->
+                AsyncImage(
+                    url = artwork,
+                    contentDescription = null,
+                    modifier = Modifier.size(76.dp).clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+                androidx.compose.foundation.layout.Spacer(Modifier.width(14.dp))
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Last played",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+                Text(
+                    text = song.title,
+                    modifier = Modifier.padding(top = 3.dp),
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = song.artists.joinToString(", ") { it.name },
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Surface(
+                onClick = onPlay,
+                modifier = Modifier.size(48.dp).border(
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.72f)),
+                    CircleShape,
+                ),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shadowElevation = 3.dp,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = MetrolistIcons.Default.PlayArrow,
+                        contentDescription = "Play last played song",
+                        modifier = Modifier.size(25.dp),
+                    )
+                }
+            }
+        }
     }
 }
