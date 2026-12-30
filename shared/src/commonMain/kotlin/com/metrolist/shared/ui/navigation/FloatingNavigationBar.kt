@@ -7,7 +7,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -45,7 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.theme.spatialMotion
 
 val LocalFloatingNavBar = compositionLocalOf { false }
@@ -99,9 +96,9 @@ private fun <T> FloatingNavigationBar(
             .padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 8.dp)
             .height(76.dp),
     ) {
-        val itemWidth = maxWidth / items.size.coerceAtLeast(1)
+        val itemWidth = maxWidth / items.size.coerceAtLeast(1).toFloat()
         val orbX by animateDpAsState(
-            targetValue = itemWidth * selectedIndex + (itemWidth - 56.dp) / 2,
+            targetValue = itemWidth * selectedIndex.toFloat() + (itemWidth - 56.dp) / 2,
             animationSpec = spatialMotion(
                 spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
             ),
