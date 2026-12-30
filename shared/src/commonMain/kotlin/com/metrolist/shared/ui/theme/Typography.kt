@@ -24,12 +24,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.resolveAppLanguageTag
 import com.metrolist.shared.state.GlobalYouTube
 import org.jetbrains.compose.resources.Font
-import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.unit.sp
-import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.resolveAppLanguageTag
-import com.metrolist.shared.state.GlobalYouTube
 
 @Composable
 fun currentAppLocaleList(): LocaleList = resolveAppLocaleList(Settings.shared.appLanguage, systemLocaleList())
