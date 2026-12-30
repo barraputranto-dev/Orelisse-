@@ -11,13 +11,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import org.jetbrains.compose.resources.Font
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cardo_bold
 import com.metrolist.shared.generated.resources.cardo_regular
 import com.metrolist.shared.generated.resources.dm_sans_bold
 import com.metrolist.shared.generated.resources.dm_sans_medium
 import com.metrolist.shared.generated.resources.dm_sans_regular
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.resolveAppLanguageTag
+import com.metrolist.shared.state.GlobalYouTube
+import org.jetbrains.compose.resources.Font
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.sp
@@ -85,7 +91,7 @@ fun MetrolistTypography(
                 ),
             displaySmall =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Bold,
                     fontSize = 36.sp,
                     localeList = localeList,
@@ -94,7 +100,7 @@ fun MetrolistTypography(
                 ),
             headlineLarge =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Bold,
                     fontSize = 32.sp,
                     localeList = localeList,
@@ -103,7 +109,7 @@ fun MetrolistTypography(
                 ),
             headlineMedium =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Bold,
                     fontSize = 28.sp,
                     localeList = localeList,
@@ -112,7 +118,7 @@ fun MetrolistTypography(
                 ),
             headlineSmall =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp,
                     localeList = localeList,
@@ -121,7 +127,7 @@ fun MetrolistTypography(
                 ),
             titleLarge =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.SemiBold,
                     localeList = localeList,
                     fontSize = 22.sp,
@@ -130,7 +136,7 @@ fun MetrolistTypography(
                 ),
             titleMedium =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 16.sp,
                     localeList = localeList,
@@ -139,7 +145,7 @@ fun MetrolistTypography(
                 ),
             titleSmall =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
                     localeList = localeList,
@@ -148,7 +154,7 @@ fun MetrolistTypography(
                 ),
             bodyLarge =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
                     localeList = localeList,
@@ -157,7 +163,7 @@ fun MetrolistTypography(
                 ),
             bodyMedium =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Normal,
                     fontSize = 14.sp,
                     localeList = localeList,
@@ -166,7 +172,7 @@ fun MetrolistTypography(
                 ),
             bodySmall =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     localeList = localeList,
@@ -175,7 +181,7 @@ fun MetrolistTypography(
                 ),
             labelLarge =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Medium,
                     fontSize = 14.sp,
                     localeList = localeList,
@@ -184,7 +190,7 @@ fun MetrolistTypography(
                 ),
             labelMedium =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Medium,
                     fontSize = 12.sp,
                     localeList = localeList,
@@ -193,7 +199,7 @@ fun MetrolistTypography(
                 ),
             labelSmall =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Medium,
                     fontSize = 11.sp,
                     localeList = localeList,
