@@ -368,7 +368,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.orelisse.music"
         minSdk = 24
         targetSdk = 37
         versionCode = 158
