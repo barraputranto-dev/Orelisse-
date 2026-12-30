@@ -16,7 +16,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -37,6 +39,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -99,10 +102,18 @@ fun Material3SettingsGroup(
             label = "itemsTransition",
         ) { currentItems ->
             if (currentItems.isNotEmpty()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
                 ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
                     currentItems.forEachIndexed { index, item ->
                         AnimatedVisibility(
                             visible = true,
@@ -116,6 +127,7 @@ fun Material3SettingsGroup(
                                 horizontalPadding = horizontalPadding,
                             )
                         }
+                    }
                     }
                 }
             }
@@ -133,7 +145,7 @@ private fun Material3SettingsItemRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val shape = segmentedGroupShape(isFirst, isLast, isPressed)
+    val shape = if (isFirst && isLast) RoundedCornerShape(22.dp) else segmentedGroupShape(isFirst, isLast, isPressed)
     val isFocused by interactionSource.collectIsFocusedAsState()
     val hapticManager = rememberMetrolistHaptics()
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
@@ -143,7 +155,7 @@ private fun Material3SettingsItemRow(
     }
 
     val backgroundColor by animateColorAsState(
-        targetValue = MaterialTheme.colorScheme.settingsRowContainerColor(isPressed),
+        targetValue = if (isPressed) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
         label = "backgroundColor",
     )
     val badgeDescription = item.badgeDescription ?: stringResource(Res.string.update_available_title)
@@ -153,7 +165,6 @@ private fun Material3SettingsItemRow(
             item.modifier
                 .fillMaxWidth()
                 .bringIntoViewRequester(bringIntoViewRequester)
-                .padding(horizontal = horizontalPadding)
                 .clip(shape)
                 .background(color = backgroundColor)
                 .focusOutline(shape)
@@ -195,7 +206,12 @@ private fun Material3SettingsItemRow(
             Spacer(modifier = Modifier.width(16.dp))
         } else if (item.icon != null) {
             Box(
-                modifier = Modifier.size(32.dp),
+                modifier =
+                    Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -207,7 +223,7 @@ private fun Material3SettingsItemRow(
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
 
