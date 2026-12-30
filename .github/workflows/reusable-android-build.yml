@@ -94,17 +94,6 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Download Orelisse typography fonts
-        shell: bash
-        run: |
-          set -euo pipefail
-          font_dir="shared/src/commonMain/composeResources/font"
-          mkdir -p "$font_dir"
-          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/cardo/Cardo-Regular.ttf" --output "$font_dir/cardo_regular.ttf"
-          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/cardo/Cardo-Bold.ttf" --output "$font_dir/cardo_bold.ttf"
-          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf" --output "$font_dir/dm_sans_regular.ttf"
-          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf" --output "$font_dir/dm_sans_medium.ttf"
-          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf" --output "$font_dir/dm_sans_bold.ttf"
 
       - name: Validate Compose resources and APK collection
         if: inputs.run-verification
