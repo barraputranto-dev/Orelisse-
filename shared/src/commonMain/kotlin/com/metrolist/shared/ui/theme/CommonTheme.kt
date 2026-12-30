@@ -41,7 +41,7 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF6750A4)
+val DefaultThemeColor = Color(0xFFC9757A)
 
 /** Not static: only the player reads it, and a static local would recompose the whole app on each track change. */
 val LocalPlayerDarkThemeColorScheme = compositionLocalOf<ColorScheme?> { null }
@@ -157,10 +157,44 @@ fun themeColorScheme(
     val seed = if (seedColor.isOpaqueAndFinite()) seedColor else seedColor.copy(alpha = 1f).takeIf { it.isOpaqueAndFinite() }
     val contrast = contrastLevel.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0
     val style = resolvePaletteStyle(paletteStyle, seed ?: DefaultThemeColor, seedFromArtwork)
-    val scheme = generatedColorScheme(seed ?: DefaultThemeColor, isDark, style, contrast)
-    if (seed == DefaultThemeColor || scheme.isLegible(isDark)) return scheme
-    Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
-    return generatedColorScheme(DefaultThemeColor, isDark, style, contrast)
+    val generated = generatedColorScheme(seed ?: DefaultThemeColor, isDark, style, contrast)
+    val scheme =
+        if (seed == DefaultThemeColor || generated.isLegible(isDark)) {
+            generated
+        } else {
+            Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
+            generatedColorScheme(DefaultThemeColor, isDark, style, contrast)
+        }
+    return scheme.copy(
+        primary = Color(0xFFC9757A),
+        onPrimary = Color(0xFF121214),
+        primaryContainer = Color(0xFF3D2526),
+        onPrimaryContainer = Color(0xFFF8E6E6),
+        secondary = Color(0xFFB5995A),
+        onSecondary = Color(0xFF121214),
+        secondaryContainer = Color(0xFF39301E),
+        onSecondaryContainer = Color(0xFFF1E6CC),
+        tertiary = Color(0xFFB5995A),
+        onTertiary = Color(0xFF121214),
+        tertiaryContainer = Color(0xFF39301E),
+        onTertiaryContainer = Color(0xFFF1E6CC),
+        background = Color(0xFF121214),
+        onBackground = Color(0xFFF3EDEA),
+        surface = Color(0xFF1E1A19),
+        onSurface = Color(0xFFF3EDEA),
+        surfaceVariant = Color(0xFF292321),
+        onSurfaceVariant = Color(0xFFC9BDB8),
+        surfaceTint = Color(0xFFC9757A),
+        outline = Color(0xFF8E7772),
+        outlineVariant = Color(0xFF51413E),
+        surfaceBright = Color(0xFF39302F),
+        surfaceDim = Color(0xFF171415),
+        surfaceContainerLowest = Color(0xFF151314),
+        surfaceContainerLow = Color(0xFF1A1717),
+        surfaceContainer = Color(0xFF1E1A19),
+        surfaceContainerHigh = Color(0xFF282120),
+        surfaceContainerHighest = Color(0xFF332927),
+    )
 }
 
 fun resolvePaletteStyle(
