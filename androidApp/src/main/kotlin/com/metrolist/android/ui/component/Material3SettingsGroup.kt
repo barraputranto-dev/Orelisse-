@@ -114,17 +114,18 @@ fun Material3SettingsGroup(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         currentItems.forEachIndexed { index, item ->
-                        AnimatedVisibility(
-                            visible = true,
-                            enter = fadeIn(tween(300)) + expandVertically(spatialMotion(tween(300))),
-                            exit = fadeOut(tween(300)) + shrinkVertically(spatialMotion(tween(300))),
-                        ) {
-                            Material3SettingsItemRow(
-                                item = item,
-                                isFirst = index == 0,
-                                isLast = index == currentItems.lastIndex,
-                                horizontalPadding = horizontalPadding,
-                            )
+                            AnimatedVisibility(
+                                visible = true,
+                                enter = fadeIn(tween(300)) + expandVertically(spatialMotion(tween(300))),
+                                exit = fadeOut(tween(300)) + shrinkVertically(spatialMotion(tween(300))),
+                            ) {
+                                Material3SettingsItemRow(
+                                    item = item,
+                                    isFirst = index == 0,
+                                    isLast = index == currentItems.lastIndex,
+                                    horizontalPadding = horizontalPadding,
+                                )
+                            }
                         }
                     }
                 }
