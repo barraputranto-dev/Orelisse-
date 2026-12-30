@@ -11,6 +11,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import org.jetbrains.compose.resources.Font
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.cardo_bold
+import com.metrolist.shared.generated.resources.cardo_regular
+import com.metrolist.shared.generated.resources.dm_sans_bold
+import com.metrolist.shared.generated.resources.dm_sans_medium
+import com.metrolist.shared.generated.resources.dm_sans_regular
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.sp
@@ -45,13 +52,22 @@ expect fun localeAwareSystemFontFamily(languageTag: String): FontFamily
 fun MetrolistTypography(
     localeList: LocaleList = currentAppLocaleList(),
     font: FontFamily = localeAwareSystemFontFamily(localeList[0].toLanguageTag()),
-): Typography =
-    remember(localeList, font) {
+): Typography {
+    val displayFont = FontFamily(
+        Font(Res.font.cardo_regular, FontWeight.Normal),
+        Font(Res.font.cardo_bold, FontWeight.Bold),
+    )
+    val bodyFont = FontFamily(
+        Font(Res.font.dm_sans_regular, FontWeight.Normal),
+        Font(Res.font.dm_sans_medium, FontWeight.Medium),
+        Font(Res.font.dm_sans_bold, FontWeight.Bold),
+    )
+    return remember(localeList, font) {
         Typography(
-            fontFamily = font,
+            fontFamily = bodyFont,
             displayLarge =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = displayFont,
                     fontWeight = FontWeight.Bold,
                     localeList = localeList,
                     fontSize = 57.sp,
@@ -60,7 +76,7 @@ fun MetrolistTypography(
                 ),
             displayMedium =
                 TextStyle(
-                    fontFamily = font,
+                    fontFamily = bodyFont,
                     fontWeight = FontWeight.Bold,
                     fontSize = 45.sp,
                     localeList = localeList,
@@ -186,3 +202,4 @@ fun MetrolistTypography(
                 ),
         )
     }
+}
