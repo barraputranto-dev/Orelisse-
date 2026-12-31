@@ -976,7 +976,7 @@ fun MetrolistApp(
                 } else {
                     0f
                 },
-            animationSpec = spatialMotion(spring(dampingRatio = 0.86f, stiffness = 520f)),
+            animationSpec = spatialMotion(spring(dampingRatio = 0.9f, stiffness = 320f)),
             label = "miniPlayerNavigationCollapse",
         )
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
@@ -2119,8 +2119,9 @@ fun MetrolistApp(
                                                     layout(child.width + start, child.height) { child.placeRelative(start, 0) }
                                                 }.graphicsLayer {
                                                     val progress = miniPlayerNavigationCollapseProgress
-                                                    scaleX = 1f - 0.58f * progress
-                                                    scaleY = 1f - 0.42f * progress
+                                                    // Keep the mini-player legible beside the compact Home-side navigation orb.
+                                                    scaleX = 1f - 0.26f * progress
+                                                    scaleY = 1f - 0.12f * progress
                                                     transformOrigin =
                                                         androidx.compose.ui.graphics.TransformOrigin(
                                                             pivotFractionX = if (miniPlayerCollapseLayoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) 1f else 0f,
