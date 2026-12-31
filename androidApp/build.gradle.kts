@@ -390,10 +390,10 @@ android {
         create("standard") {
             dimension = "store"
         }
-        // The free build ships without Sentry, the in-app updater or install permissions.
+        // FOSS builds use the same user-initiated GitHub Release updater as direct distribution.
         create("foss") {
             dimension = "store"
-            buildConfigField("boolean", "UPDATER_ENABLED", "false")
+            buildConfigField("boolean", "UPDATER_ENABLED", "true")
         }
     }
 
