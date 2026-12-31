@@ -136,7 +136,7 @@ private fun <T> FloatingNavigationBar(
             shape = barShape,
             color = Color.Transparent,
             contentColor = colorScheme.onSurface,
-            shadowElevation = 12.dp,
+            shadowElevation = FloatingBarShadow,
         ) {
             Row(
                 modifier = Modifier
@@ -210,7 +210,7 @@ private fun <T> FloatingNavigationBar(
             shape = CircleShape,
             color = colorScheme.primary,
             contentColor = Color.White,
-            shadowElevation = 16.dp,
+            shadowElevation = 8.dp,
         ) {
             Box(
                 modifier = Modifier.background(

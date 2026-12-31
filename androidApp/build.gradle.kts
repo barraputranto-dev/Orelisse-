@@ -431,7 +431,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = if (hasReleaseSigning) signingConfigs["release"] else null
+            // Personal FOSS builds remain installable when no private release keystore is configured.
+            signingConfig = if (hasReleaseSigning) signingConfigs["release"] else signingConfigs.getByName("debug")
         }
         create("benchmark") {
             initWith(getByName("release"))

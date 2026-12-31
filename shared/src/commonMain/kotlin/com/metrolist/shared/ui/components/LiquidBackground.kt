@@ -154,7 +154,8 @@ fun LiquidBackground(
 
     val rotationTimeMs = remember { mutableLongStateOf(globalLiquidRotationTimeMs) }
     val visibility = LocalVisualWorkActive.current
-    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
+    // Keep the artwork wave deliberately low-frequency while audio is playing; it is fully stopped when idle.
+    val frameInterval = maxOf(80.milliseconds, LocalDecorativeAnimationInterval.current)
     // Steps no longer wait on the frame clock, which was what paused them on Android once stopped.
     val started =
         LocalLifecycleOwner.current.lifecycle

@@ -242,7 +242,7 @@ fun HomeContent(
     val itemFadeInSpec = remember(motionScheme) { motionScheme.defaultEffectsSpec<Float>() }
     val itemPlacementSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<IntOffset>() }
     val itemFadeOutSpec = remember(motionScheme) { motionScheme.fastEffectsSpec<Float>() }
-    val mobileCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 1f) }
+    val mobileCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.25f, behindFraction = 0.5f) }
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
         val contentWidth = if (isWide) minOf(maxWidth, ContentMaxWidth) else maxWidth
