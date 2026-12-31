@@ -13,24 +13,43 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Validate AI usage declaration
-        env:
-          EVENT_PATH: ${{ github.event_path }}
         run: |
           node <<'NODE'
           const fs = require("node:fs");
 
-          const event = JSON.parse(fs.readFileSync(process.env.EVENT_PATH, "utf8"));
-          const body = (event.pull_request?.body || "")
-            .replace(/<!--[\\s\\S]*?(?:-->|$)/g, "")
-            .replace(/```[\\s\\S]*?(?:```|$)|~~~[\\s\\S]*?(?:~~~|$)/g, "");
+          const eventPath = process.env.GITHUB_EVENT_PATH;
+          if (!eventPath) throw new Error("GITHUB_EVENT_PATH is not set");
 
-          const declaration = body.match(/^AI usage:[ \\t]*(\\S[^\\r\\n]*)$/im)?.[1].trim();
-          const placeholder = /^(?:<.*>|\\[.*\\]|TODO|TBD|unknown|yes|AI|Codex|Cursor|Copilot|ChatGPT|Claude|\\.{3})\\.?$/i;
+          const event = JSON.parse(fs.readFileSync(eventPath, "utf8"));
+          const body = event.pull_request?.body || "";
+          const visibleLines = [];
+          let inFence = false;
+
+          for (const line of body.split(/\r?\n/)) {
+            const trimmed = line.trimStart();
+            const isFence =
+              trimmed.startsWith("~~~") ||
+              (trimmed.charCodeAt(0) === 96 &&
+                trimmed.charCodeAt(1) === 96 &&
+                trimmed.charCodeAt(2) === 96);
+
+            if (isFence) {
+              inFence = !inFence;
+              continue;
+            }
+
+            if (!inFence) visibleLines.push(line);
+          }
+
+          const visibleBody = visibleLines.join("\n")
+            .replace(/<!--[\s\S]*?(?:-->|$)/g, "");
+          const declaration = visibleBody.match(/^AI usage:[ \t]*(\S[^\r\n]*)$/im)?.[1].trim();
+          const placeholder = /^(?:<.*>|\[.*\]|TODO|TBD|unknown|yes|AI|Codex|Cursor|Copilot|ChatGPT|Claude|\.{3})\.?$/i;
 
           if (!declaration || placeholder.test(declaration)) {
-            console.error("Add a visible 'AI usage:' line naming every AI model used, including versions when known. If no AI authored changes, write: AI usage: No AI was used.");
+            console.error("Add a visible AI usage: line naming every AI model used, including versions when known. If no AI authored changes, write: AI usage: No AI was used.");
             process.exit(1);
           }
 
-          console.log(`AI usage declaration found: ${declaration}`);
+          console.log("AI usage declaration found: " + declaration);
           NODE
