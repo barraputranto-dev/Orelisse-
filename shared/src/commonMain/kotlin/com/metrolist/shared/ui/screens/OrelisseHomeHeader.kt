@@ -40,7 +40,7 @@ import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-internal fun LazyListScope.orelisseHomeHeader(
+fun LazyListScope.orelisseHomeHeader(
     recentSongs: List<SongItem>,
     selectedFilter: HomeBrowseFilter,
     onFilterChange: (HomeBrowseFilter) -> Unit,
