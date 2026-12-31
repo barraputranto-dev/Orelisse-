@@ -405,7 +405,7 @@ fun <T> AdaptiveNavigationScaffold(
                                 },
                         ) {
                             if (navigationCollapsed) {
-                                AnimatedVisibility(
+                                this@Column.AnimatedVisibility(
                                     visible = navigationVisible,
                                     enter = fadeIn() + scaleIn(initialScale = 0.72f),
                                     exit = fadeOut() + scaleOut(targetScale = 0.72f),
