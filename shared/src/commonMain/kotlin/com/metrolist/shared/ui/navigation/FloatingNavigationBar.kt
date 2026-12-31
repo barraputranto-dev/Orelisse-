@@ -56,9 +56,9 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.theme.spatialMotion
 val LocalFloatingNavBar = compositionLocalOf { false }
 
-private val FloatingBarHeight = 68.dp
+private val FloatingBarHeight = 72.dp
 private val FloatingItemHeight = 48.dp
-private val FloatingBarShadow = 6.dp
+private val FloatingBarShadow = 8.dp
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -102,7 +102,7 @@ private fun <T> FloatingNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-            .padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 8.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 16.dp)
             .height(74.dp),
     ) {
         val horizontalInset = 32.dp
@@ -120,13 +120,13 @@ private fun <T> FloatingNavigationBar(
         val colorScheme = MaterialTheme.colorScheme
         val warmObsidian = Color(0xFF1E1A19)
         val glassBrush = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.13f),
-            0.42f to warmObsidian.copy(alpha = 0.94f),
-            1f to Color(0xFF121214).copy(alpha = 0.97f),
+            0f to Color.White.copy(alpha = 0.10f),
+            0.42f to warmObsidian.copy(alpha = 0.90f),
+            1f to Color(0xFF121214).copy(alpha = 0.93f),
         )
         val glassBorder = Brush.verticalGradient(
-            0f to Color(0xFFB5995A).copy(alpha = 0.34f),
-            1f to Color.White.copy(alpha = 0.08f),
+            0f to Color.White.copy(alpha = 0.32f),
+            1f to Color(0xFFB5995A).copy(alpha = 0.22f),
         )
 
         Surface(
@@ -188,7 +188,7 @@ private fun <T> FloatingNavigationBar(
                                 text = item.label,
                                 color = if (selected) colorScheme.onSurface else colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -200,23 +200,24 @@ private fun <T> FloatingNavigationBar(
 
         Surface(
             modifier = Modifier
-                .offset(x = orbX, y = (-8).dp)
+                .offset(x = orbX, y = (-16).dp)
                 .size(48.dp)
                 .border(
                     BorderStroke(1.5.dp, Brush.verticalGradient(
-                        listOf(Color(0xFFB5995A).copy(alpha = 0.62f), Color.White.copy(alpha = 0.30f)),
+                        listOf(Color(0xFFC9757A).copy(alpha = 0.72f), Color(0xFFB5995A).copy(alpha = 0.68f)),
                     )),
                     CircleShape,
-                ),
+                )
+                .border(BorderStroke(0.75.dp, Color.White.copy(alpha = 0.38f)), CircleShape),
             shape = CircleShape,
-            color = colorScheme.primary,
+            color = colorScheme.primary.copy(alpha = 0.68f),
             contentColor = Color.White,
             shadowElevation = 8.dp,
         ) {
             Box(
                 modifier = Modifier.background(
                     Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.24f), colorScheme.primary.copy(alpha = 0.96f)),
+                        listOf(Color.White.copy(alpha = 0.22f), colorScheme.primary.copy(alpha = 0.82f)),
                     ),
                     CircleShape,
                 ),
@@ -246,13 +247,13 @@ private class OrbNotchedCapsuleShape(
         val radius = size.height / 2f
         val center = with(density) { notchCenter.toPx() }
             .coerceIn(radius, size.width - radius)
-        val maximumHalfWidth = with(density) { 26.dp.toPx() }
+        val maximumHalfWidth = with(density) { 30.dp.toPx() }
         val halfWidth = minOf(
             maximumHalfWidth,
             center - radius,
             size.width - radius - center,
         ).coerceAtLeast(0f)
-        val depth = with(density) { 16.dp.toPx() }.coerceAtMost(size.height * 0.30f)
+        val depth = with(density) { 18.dp.toPx() }.coerceAtMost(size.height * 0.34f)
         val path = Path().apply {
             moveTo(radius, 0f)
             if (halfWidth > 0f) {

@@ -866,8 +866,7 @@ fun MetrolistApp(
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
         val useFloatingNavBar =
-            Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
-                navigationSuiteType.isNavigationBar
+            !useDesktopUi && !usesDirectionalNavigation && navigationSuiteType.isNavigationBar
         val density = LocalDensity.current
         // Only compact-height layouts hide the mini player for the IME; avoid observing IME frames on standard phones.
         val isCompactHeight = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT

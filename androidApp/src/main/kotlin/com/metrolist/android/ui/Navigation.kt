@@ -250,13 +250,7 @@ fun MetrolistNavigationScaffold(
 }
 
 private fun floatingNavigationItems(): List<Screen> =
-    buildList {
-        if (Settings.shared.showBottomNavHome) add(Screen.Home)
-        if (Settings.shared.showBottomNavSearch) add(Screen.Search)
-        if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        add(Screen.Settings)
-        if (isEmpty()) add(Screen.EasterEgg)
-    }
+    listOf(Screen.Home, Screen.Search, Screen.Library, Screen.Settings)
 
 private fun visibleNavigationItems(): List<Screen> =
     buildList {
