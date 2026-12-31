@@ -161,7 +161,7 @@ private fun OrelisseHomeIdentity(
                 maxLines = 1,
             )
             Text(
-                text = "A quieter way to listen",
+                text = "by Janitra Barra",
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
