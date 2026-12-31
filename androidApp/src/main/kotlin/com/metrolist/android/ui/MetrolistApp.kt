@@ -82,6 +82,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -114,6 +115,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -889,6 +892,32 @@ fun MetrolistApp(
 
         val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
+        var navigationCollapsed by rememberSaveable { mutableStateOf(false) }
+        var navigationScrollDistance by remember { mutableFloatStateOf(0f) }
+        val navigationCollapseConnection =
+            remember(useFloatingNavBar, shouldShowNavigationBar, isImeVisible) {
+                object : NestedScrollConnection {
+                    override fun onPostScroll(
+                        consumed: Offset,
+                        available: Offset,
+                        source: NestedScrollSource,
+                    ): Offset {
+                        if (!useFloatingNavBar || !shouldShowNavigationBar || isImeVisible) {
+                            navigationScrollDistance = 0f
+                            return Offset.Zero
+                        }
+                        navigationScrollDistance += consumed.y
+                        if (navigationScrollDistance <= -28f) {
+                            navigationCollapsed = true
+                            navigationScrollDistance = 0f
+                        } else if (navigationScrollDistance >= 18f) {
+                            navigationCollapsed = false
+                            navigationScrollDistance = 0f
+                        }
+                        return Offset.Zero
+                    }
+                }
+            }
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
         val railFocusGate = remember { TvRailFocusGate() }
@@ -909,6 +938,8 @@ fun MetrolistApp(
         // Tab reselection bypasses nested scroll, so it must also reveal the collapsed top bar.
         LaunchedEffect(scrollToTopSequence) {
             if (scrollToTopSequence > 0L) {
+                navigationCollapsed = false
+                navigationScrollDistance = 0f
                 topAppBarScrollBehavior.state.contentOffset = 0f
                 topAppBarScrollBehavior.state.resetHeightOffset()
             }
@@ -1500,6 +1531,11 @@ fun MetrolistApp(
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
                                 onSearchLongClick = { navigator.openRecognition() },
                                 floatingNavigation = useFloatingNavBar,
+                                navigationCollapsed = navigationCollapsed,
+                                onExpandNavigation = {
+                                    navigationCollapsed = false
+                                    navigationScrollDistance = 0f
+                                },
                                 onFloatingNavigationOccupiedHeightChanged = {
                                     floatingNavBarHeight = it
                                 },
@@ -1516,6 +1552,7 @@ fun MetrolistApp(
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
+                                        .nestedScroll(navigationCollapseConnection)
                                         .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                         .focusProperties {
                                             onEnter = {
