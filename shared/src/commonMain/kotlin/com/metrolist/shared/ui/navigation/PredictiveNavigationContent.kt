@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.SeekableTransitionState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -79,6 +83,19 @@ fun <T> PredictiveNavigationContent(
         },
     ) { destination ->
         val settled = this.transition.acceptsInput(EnterExitState.Visible)
-        Box(Modifier.fillMaxSize().blockInput(!settled || gesture != null || completing)) { content(destination) }
+        // A restrained blur separates the outgoing and incoming pages only while they overlap.
+        // It settles to zero so the resting screen stays crisp and scrolling remains unaffected.
+        val transitionBlur by this.transition.animateFloat(
+            transitionSpec = { tween(durationMillis = 190) },
+            label = "navigationPageBlur",
+        ) { state ->
+            if (state == EnterExitState.Visible) 0f else 4.5f
+        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .blur(transitionBlur.dp)
+                .blockInput(!settled || gesture != null || completing),
+        ) { content(destination) }
     }
 }
