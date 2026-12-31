@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import com.metrolist.shared.ui.theme.rememberMotionDurationScale
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -82,8 +83,9 @@ class NavigationMotion internal constructor(
                 (scaleIn(spatial, initialScale = enterScale, transformOrigin = pivot) + fadeIn(effectsSpec))
                     .togetherWith(scaleOut(spatial, targetScale = exitScale, transformOrigin = pivot) + fadeOut(effectsSpec))
             } else {
-                (slideInHorizontally(spatial) { width -> if (isPop) -width / 18 else width / 18 } + fadeIn(effectsSpec))
-                    .togetherWith(slideOutHorizontally(spatial) { width -> if (isPop) width / 18 else -width / 18 } + fadeOut(effectsSpec))
+                val slideSpatial = scheme.fastSpatialSpec<IntOffset>()
+                (slideInHorizontally(slideSpatial) { width -> if (isPop) -width / 18 else width / 18 } + fadeIn(effectsSpec))
+                    .togetherWith(slideOutHorizontally(slideSpatial) { width -> if (isPop) width / 18 else -width / 18 } + fadeOut(effectsSpec))
             }
         } else {
             EnterTransition.None togetherWith ExitTransition.None
