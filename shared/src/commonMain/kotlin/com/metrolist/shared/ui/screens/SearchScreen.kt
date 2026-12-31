@@ -314,10 +314,13 @@ fun SearchBar(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
                 )
             Surface(
-                modifier = Modifier.border(
-                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
-                    searchBarShape,
-                ),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .border(
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
+                            searchBarShape,
+                        ),
                 shape = searchBarShape,
                 content = {
                     SearchBarDefaults.InputField(
@@ -368,7 +371,6 @@ fun SearchBar(
                         colors = searchBarColors.inputFieldColors,
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
                 color = searchBarColors.containerColor,
                 tonalElevation = 1.dp,
                 shadowElevation = 2.dp,
