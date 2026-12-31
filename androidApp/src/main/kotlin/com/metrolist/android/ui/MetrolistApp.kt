@@ -968,6 +968,7 @@ fun MetrolistApp(
                 animationSpec = spatialMotion(spring(dampingRatio = 0.9f, stiffness = 700f)),
                 label = "navigationVisibility",
             )
+        val miniPlayerCollapseLayoutDirection = LocalLayoutDirection.current
         val miniPlayerNavigationCollapseProgress by animateFloatAsState(
             targetValue =
                 if (navigationCollapsed && useFloatingNavBar && shouldShowNavigationBar && shouldRenderMiniPlayer) {
@@ -2122,7 +2123,7 @@ fun MetrolistApp(
                                                     scaleY = 1f - 0.42f * progress
                                                     transformOrigin =
                                                         androidx.compose.ui.graphics.TransformOrigin(
-                                                            pivotFractionX = if (layoutDirection == LayoutDirection.Ltr) 1f else 0f,
+                                                            pivotFractionX = if (miniPlayerCollapseLayoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) 1f else 0f,
                                                             pivotFractionY = 1f,
                                                         )
                                                 },
