@@ -15,9 +15,9 @@ private val LightColors =
         secondary = Color(0xFFB5995A),
         onSecondary = Color(0xFF121214),
         background = Color(0xFF121214),
-        onBackground = Color(0xFFF3EDEA),
+        onBackground = Color(0xFFF2EFEF),
         surface = Color(0xFF1E1A19),
-        onSurface = Color(0xFFF3EDEA),
+        onSurface = Color(0xFFF2EFEF),
     ).withOrelissePalette()
 
 private val DarkColors =
@@ -27,9 +27,9 @@ private val DarkColors =
         secondary = Color(0xFFB5995A),
         onSecondary = Color(0xFF121214),
         background = Color(0xFF121214),
-        onBackground = Color(0xFFF3EDEA),
+        onBackground = Color(0xFFF2EFEF),
         surface = Color(0xFF1E1A19),
-        onSurface = Color(0xFFF3EDEA),
+        onSurface = Color(0xFFF2EFEF),
     ).withOrelissePalette()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

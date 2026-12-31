@@ -200,11 +200,11 @@ private fun <T> FloatingNavigationBar(
 
         Surface(
             modifier = Modifier
-                .offset(x = orbX, y = (-1).dp)
+                .offset(x = orbX, y = (-8).dp)
                 .size(48.dp)
                 .border(
                     BorderStroke(1.5.dp, Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.24f)),
+                        listOf(Color(0xFFB5995A).copy(alpha = 0.62f), Color.White.copy(alpha = 0.30f)),
                     )),
                     CircleShape,
                 ),

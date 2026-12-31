@@ -261,7 +261,7 @@ private fun LastPlayedRow(
                     fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Normal,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.primary,
             )
             Text(
                 text = song.title,
