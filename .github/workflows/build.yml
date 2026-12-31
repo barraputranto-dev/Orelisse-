@@ -35,7 +35,6 @@ jobs:
           curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf" --output "$font_dir/dm_sans_bold.ttf"
 
       - name: Prepare stable APK signing key
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -44,6 +43,10 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "::warning::Signing secrets are not configured; this APK uses the temporary debug key and cannot be used for seamless in-app updates."
+            exit 0
+          fi
           if [[ -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
             echo "::error::All four Android signing secrets must be configured together."
             exit 1
