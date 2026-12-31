@@ -168,13 +168,13 @@ private fun SeasonalLogo(
 
 private const val EFFECT_MILLIS = 6_000
 
-private val LightIce = Color(0xFFCFE8FF)
-private val DarkIce = Color(0xFF4A8FC7)
-private val LightGold = Color(0xFFFFD166)
-private val DarkGold = Color(0xFFB27A00)
-private val HatRed = Color(0xFFD32F2F)
-private val HatTrim = Color(0xFFFAF7F2)
-private val HatOutline = Color(0xFF7F1D1D)
+private val LightIce = Color(0xFFF3EDEA)
+private val DarkIce = Color(0xFFC9757A)
+private val LightGold = Color(0xFFB5995A)
+private val DarkGold = Color(0xFF84673C)
+private val HatRed = Color(0xFFC9757A)
+private val HatTrim = Color(0xFFF3EDEA)
+private val HatOutline = Color(0xFF3D2526)
 
 /** The logo artwork's viewport, which the hat is drawn in. */
 private const val LOGO_UNITS = 1000f
