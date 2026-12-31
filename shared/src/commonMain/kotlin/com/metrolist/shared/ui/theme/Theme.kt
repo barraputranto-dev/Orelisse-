@@ -2,7 +2,6 @@ package com.metrolist.shared.ui.theme
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -45,7 +44,7 @@ fun MetrolistTheme(
     MaterialExpressiveTheme(
         colorScheme = animateColorScheme(colors, motionScheme),
         motionScheme = motionScheme,
-        typography = Typography(),
+        typography = MetrolistTypography(),
         content = { AppMotionProvider { MetrolistHapticsProvider(content) } },
     )
 }

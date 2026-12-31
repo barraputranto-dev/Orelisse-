@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.theme.spatialMotion
 val LocalFloatingNavBar = compositionLocalOf { false }
 
-private val FloatingBarHeight = 70.dp
+private val FloatingBarHeight = 68.dp
 private val FloatingItemHeight = 48.dp
 private val FloatingBarShadow = 6.dp
 
@@ -102,8 +102,8 @@ private fun <T> FloatingNavigationBar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-            .padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 8.dp)
-            .height(76.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 8.dp)
+            .height(74.dp),
     ) {
         val horizontalInset = 32.dp
         val itemCount = items.size.coerceAtLeast(1)
@@ -115,17 +115,18 @@ private fun <T> FloatingNavigationBar(
             ),
             label = "orbNavigationPosition",
         )
-        val orbX = orbCenter - 28.dp
+        val orbX = orbCenter - 24.dp
         val barShape = remember(orbCenter) { OrbNotchedCapsuleShape(orbCenter) }
         val colorScheme = MaterialTheme.colorScheme
+        val warmObsidian = Color(0xFF1E1A19)
         val glassBrush = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.20f),
-            0.42f to colorScheme.surfaceContainer.copy(alpha = 0.74f),
-            1f to colorScheme.surface.copy(alpha = 0.88f),
+            0f to Color.White.copy(alpha = 0.13f),
+            0.42f to warmObsidian.copy(alpha = 0.94f),
+            1f to Color(0xFF121214).copy(alpha = 0.97f),
         )
         val glassBorder = Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.38f),
-            1f to Color.White.copy(alpha = 0.10f),
+            0f to Color(0xFFB5995A).copy(alpha = 0.34f),
+            1f to Color.White.copy(alpha = 0.08f),
         )
 
         Surface(
@@ -200,7 +201,7 @@ private fun <T> FloatingNavigationBar(
         Surface(
             modifier = Modifier
                 .offset(x = orbX, y = (-1).dp)
-                .size(56.dp)
+                .size(48.dp)
                 .border(
                     BorderStroke(1.5.dp, Brush.verticalGradient(
                         listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.24f)),
@@ -226,7 +227,7 @@ private fun <T> FloatingNavigationBar(
                     Icon(
                         imageVector = selectedItem.selectedIcon,
                         contentDescription = selectedItem.label,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(25.dp),
                     )
                 }
             }
@@ -245,13 +246,13 @@ private class OrbNotchedCapsuleShape(
         val radius = size.height / 2f
         val center = with(density) { notchCenter.toPx() }
             .coerceIn(radius, size.width - radius)
-        val maximumHalfWidth = with(density) { 30.dp.toPx() }
+        val maximumHalfWidth = with(density) { 26.dp.toPx() }
         val halfWidth = minOf(
             maximumHalfWidth,
             center - radius,
             size.width - radius - center,
         ).coerceAtLeast(0f)
-        val depth = with(density) { 20.dp.toPx() }.coerceAtMost(size.height * 0.34f)
+        val depth = with(density) { 16.dp.toPx() }.coerceAtMost(size.height * 0.30f)
         val path = Path().apply {
             moveTo(radius, 0f)
             if (halfWidth > 0f) {

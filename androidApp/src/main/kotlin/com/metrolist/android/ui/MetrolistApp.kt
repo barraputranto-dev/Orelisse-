@@ -2679,6 +2679,11 @@ fun getEntryProvider(
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToRecognition = { navigator.openRecognition() },
                 onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
+                onNavigateToSearch = { query ->
+                    pendingSearchQuery = query
+                    navigator.navigateToRoot(Screen.Search)
+                },
+                onNavigateToHistory = { navigator.navigate(Screen.History) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)

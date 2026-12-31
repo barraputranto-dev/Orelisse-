@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,71 +63,64 @@ internal fun LazyListScope.orelisseHomeHeader(
         )
     }
 
-    val recent = recentSongs
-        .distinctBy(SongItem::id)
-        .take(12)
-        .takeIf { query.isBlank() }
-        .orEmpty()
-
-    if ((selectedFilter == HomeBrowseFilter.ALL || selectedFilter == HomeBrowseFilter.MUSIC) && recent.isNotEmpty()) {
-        item(key = "orelisse_last_played") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = "Last Played",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                LastPlayedRow(
-                    song = recent.first(),
-                    onSongClick = { onSongClick(recent.first()) },
-                    onPlay = { onPlaySong(recent.first()) },
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f))
+    val recent = recentSongs.distinctBy(SongItem::id).take(12).takeIf { query.isBlank() }.orEmpty()
+    if (selectedFilter == HomeBrowseFilter.ALL || selectedFilter == HomeBrowseFilter.MUSIC) {
+        recent.firstOrNull()?.let { lastPlayed ->
+            item(key = "orelisse_last_played") {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    LastPlayedRow(
+                        song = lastPlayed,
+                        onSongClick = { onSongClick(lastPlayed) },
+                        onPlay = { onPlaySong(lastPlayed) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f))
+                }
             }
         }
 
         item(key = "orelisse_recently_played") {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 20.dp, end = 16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "Recently Played",
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = "See All",
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .clickable(onClick = onSeeAll)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.clip(CircleShape).clickable(onClick = onSeeAll).padding(horizontal = 12.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    items(recent, key = { "recently-played-${it.id}" }) { song ->
-                        RecentlyPlayedCard(song = song, onClick = { onSongClick(song) })
+                if (recent.isNotEmpty()) {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        items(recent, key = { "recently-played-${it.id}" }) { song ->
+                            RecentlyPlayedCard(song = song, onClick = { onSongClick(song) })
+                        }
                     }
+                } else {
+                    Text(
+                        text = "Nothing played yet",
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -143,19 +137,17 @@ private fun OrelisseHomeIdentity(
     isOffline: Boolean,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(17.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
                 text = "ORELISSE",
                 style = MaterialTheme.typography.headlineLarge.copy(
-                    fontSize = 31.sp,
-                    lineHeight = 36.sp,
+                    fontSize = 36.sp,
+                    lineHeight = 42.sp,
                     fontWeight = FontWeight.Normal,
-                    letterSpacing = 4.2.sp,
+                    letterSpacing = 7.sp,
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -163,24 +155,24 @@ private fun OrelisseHomeIdentity(
             Text(
                 text = "by Janitra Barra",
                 style = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.Normal,
                     fontStyle = FontStyle.Italic,
-                    letterSpacing = 0.55.sp,
+                    letterSpacing = 0.25.sp,
                 ),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = currentHomeGreeting(),
-                style = MaterialTheme.typography.displaySmall.copy(
-                    fontSize = 35.sp,
-                    lineHeight = 41.sp,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 31.sp,
+                    lineHeight = 37.sp,
                     fontWeight = FontWeight.Normal,
-                    letterSpacing = (-0.55).sp,
+                    letterSpacing = (-0.4).sp,
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -197,7 +189,7 @@ private fun OrelisseHomeIdentity(
             query = query,
             onQueryChange = onQueryChange,
             onSearch = onSearch,
-            placeholder = "Search music, albums, artists",
+            placeholder = "Songs, artists, albums",
         )
 
         Row(
@@ -210,6 +202,7 @@ private fun OrelisseHomeIdentity(
             HomeFilterChip("Albums", HomeBrowseFilter.ALBUMS, selectedFilter, onFilterChange)
             HomeFilterChip("Artists", HomeBrowseFilter.ARTISTS, selectedFilter, onFilterChange)
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f))
     }
 }
 
@@ -223,14 +216,16 @@ private fun HomeFilterChip(
     val selected = filter == selectedFilter
     Surface(
         onClick = { onClick(filter) },
+        modifier = Modifier.heightIn(min = 40.dp),
         shape = CircleShape,
-        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)),
+        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
+        tonalElevation = 0.dp,
     ) {
         Text(
             text = label,
-            modifier = Modifier.padding(horizontal = 15.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
@@ -251,47 +246,51 @@ private fun LastPlayedRow(
         AsyncImage(
             url = song.thumbnail,
             contentDescription = null,
-            modifier = Modifier
-                .size(54.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .clickable(onClick = onSongClick),
+            modifier = Modifier.size(92.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onSongClick),
             contentScale = ContentScale.Crop,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(onClick = onSongClick),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.weight(1f).clickable(onClick = onSongClick),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
+                text = "Last played",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontSize = 15.sp,
+                    fontStyle = FontStyle.Italic,
+                    fontWeight = FontWeight.Normal,
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
                 text = song.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 23.sp, lineHeight = 27.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = song.artists.joinToString(", ") { it.name },
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(10.dp))
         Surface(
             onClick = onPlay,
-            modifier = Modifier.size(42.dp),
+            modifier = Modifier.size(54.dp),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
+            shadowElevation = 2.dp,
         ) {
             Icon(
                 imageVector = MetrolistIcons.Default.PlayArrow,
                 contentDescription = "Play ${song.title}",
-                modifier = Modifier.padding(10.dp),
+                modifier = Modifier.padding(14.dp),
             )
         }
     }
@@ -303,30 +302,26 @@ private fun RecentlyPlayedCard(
     onClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .width(126.dp)
-            .clickable(onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(5.dp),
+        modifier = Modifier.width(156.dp).clickable(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         AsyncImage(
             url = song.thumbnail,
             contentDescription = song.title,
-            modifier = Modifier
-                .size(126.dp)
-                .clip(RoundedCornerShape(13.dp)),
+            modifier = Modifier.size(156.dp).clip(RoundedCornerShape(20.dp)),
             contentScale = ContentScale.Crop,
         )
         Text(
             text = song.title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, lineHeight = 20.sp),
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = song.artists.joinToString(", ") { it.name },
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
