@@ -1015,11 +1015,35 @@ private fun LibrarySourceChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    ExpressiveFilterChip(
-        selected = selected,
+    val shape = RoundedCornerShape(50)
+    Surface(
         onClick = onClick,
-        label = { Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 1) },
-    )
+        shape = shape,
+        color =
+            if (selected) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.58f)
+            },
+        contentColor =
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        border =
+            BorderStroke(
+                1.dp,
+                if (selected) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+                },
+            ),
+    ) {
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+        )
+    }
 }
 
 private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
