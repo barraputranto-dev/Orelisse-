@@ -247,13 +247,13 @@ private class OrbNotchedCapsuleShape(
         val radius = size.height / 2f
         val center = with(density) { notchCenter.toPx() }
             .coerceIn(radius, size.width - radius)
-        val maximumHalfWidth = with(density) { 30.dp.toPx() }
+        val maximumHalfWidth = with(density) { 52.dp.toPx() }
         val halfWidth = minOf(
             maximumHalfWidth,
             center - radius,
             size.width - radius - center,
         ).coerceAtLeast(0f)
-        val depth = with(density) { 18.dp.toPx() }.coerceAtMost(size.height * 0.34f)
+        val depth = with(density) { 24.dp.toPx() }.coerceAtMost(size.height * 0.34f)
         val path = Path().apply {
             moveTo(radius, 0f)
             if (halfWidth > 0f) {
@@ -261,17 +261,17 @@ private class OrbNotchedCapsuleShape(
                 val right = center + halfWidth
                 lineTo(left, 0f)
                 cubicTo(
-                    left + halfWidth * 0.52f,
+                    left + halfWidth * 0.42f,
                     0f,
-                    center - halfWidth * 0.46f,
+                    center - halfWidth * 0.55f,
                     depth,
                     center,
                     depth,
                 )
                 cubicTo(
-                    center + halfWidth * 0.46f,
+                    center + halfWidth * 0.55f,
                     depth,
-                    right - halfWidth * 0.52f,
+                    right - halfWidth * 0.42f,
                     0f,
                     right,
                     0f,
