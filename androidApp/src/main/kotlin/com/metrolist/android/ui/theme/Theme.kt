@@ -46,6 +46,7 @@ import com.metrolist.shared.ui.theme.rememberAppMotionScheme
 import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
+import com.metrolist.shared.ui.theme.withOrelissePalette
 import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -120,10 +121,11 @@ private fun rememberAppColorScheme(
         val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
         // The system's own colors only have the contrast chosen in the system.
         if (contrast == Settings.shared.systemAccessibility.contrast && shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
-            systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
-                Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
-                generated()
-            }
+            systemDynamicColorScheme(context, darkTheme)
+                .orIfIllegible(darkTheme) {
+                    Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
+                    generated()
+                }.withOrelissePalette()
         } else {
             generated()
         }
