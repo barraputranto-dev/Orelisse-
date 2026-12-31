@@ -56,7 +56,7 @@ import com.metrolist.shared.ui.theme.spatialMotion
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
-private val FloatingBarHeight = 64.dp
+private val FloatingBarHeight = 70.dp
 private val FloatingItemHeight = 48.dp
 private val FloatingBarShadow = 6.dp
 
