@@ -968,6 +968,16 @@ fun MetrolistApp(
                 animationSpec = spatialMotion(spring(dampingRatio = 0.9f, stiffness = 700f)),
                 label = "navigationVisibility",
             )
+        val miniPlayerNavigationCollapseProgress by animateFloatAsState(
+            targetValue =
+                if (navigationCollapsed && useFloatingNavBar && shouldShowNavigationBar && shouldRenderMiniPlayer) {
+                    1f
+                } else {
+                    0f
+                },
+            animationSpec = spatialMotion(spring(dampingRatio = 0.86f, stiffness = 520f)),
+            label = "miniPlayerNavigationCollapse",
+        )
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
         val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopMiniPlayer
         val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopMiniPlayer
@@ -1003,11 +1013,15 @@ fun MetrolistApp(
                 playerHeight = if (shouldRenderMiniPlayer) miniPlayerHeight else 0.dp,
                 playerBottomSpacing = if (shouldRenderMiniPlayer) miniPlayerBottomSpacing else 0.dp,
             )
+        val collapsedMiniPlayerBottomOffset = safeBottomPadding + miniPlayerBottomSpacing
+        val miniPlayerBottomOffset =
+            miniPlayerInsets.bottomOffset +
+                (collapsedMiniPlayerBottomOffset - miniPlayerInsets.bottomOffset) * miniPlayerNavigationCollapseProgress
         val miniPlayerCollapsedBound =
             if (!shouldRenderMiniPlayer) {
                 0.dp
             } else {
-                miniPlayerHeight + miniPlayerInsets.bottomOffset
+                miniPlayerHeight + miniPlayerBottomOffset
             }
 
         val hiddenMiniPlayerContentInset =
@@ -1017,8 +1031,19 @@ fun MetrolistApp(
                 navigationBarBottomPadding
             }
         val floatingContentInset = if (useFloatingNavBar && shouldShowNavigationBar) floatingNavBarHeight else 0.dp
-        val visibleMiniPlayerContentInset =
+        val normalVisibleMiniPlayerContentInset =
             (if (shouldRenderMiniPlayer) miniPlayerHeight + miniPlayerBottomSpacing else 0.dp) + floatingContentInset
+        val collapsedSharedSlotInset =
+            maxOf(
+                if (shouldRenderMiniPlayer) miniPlayerHeight + safeBottomPadding + miniPlayerBottomSpacing else 0.dp,
+                floatingContentInset,
+            )
+        val visibleMiniPlayerContentInset =
+            normalVisibleMiniPlayerContentInset +
+                (collapsedSharedSlotInset - normalVisibleMiniPlayerContentInset) * miniPlayerNavigationCollapseProgress
+        val effectiveMiniPlayerContentInset =
+            miniPlayerInsets.contentBottomInset +
+                (collapsedSharedSlotInset - miniPlayerInsets.contentBottomInset) * miniPlayerNavigationCollapseProgress
         val miniPlayerTargetContentInset =
             maxOf(
                 if (hasBottomNavigation && shouldShowNavigationBar) {
@@ -1026,7 +1051,7 @@ fun MetrolistApp(
                 } else {
                     hiddenMiniPlayerContentInset
                 },
-                miniPlayerInsets.contentBottomInset,
+                effectiveMiniPlayerContentInset,
             )
         val miniPlayerContentInset = {
             val animatedInset =
@@ -1036,7 +1061,7 @@ fun MetrolistApp(
                 } else {
                     hiddenMiniPlayerContentInset
                 }
-            maxOf(animatedInset, miniPlayerInsets.contentBottomInset)
+            maxOf(animatedInset, effectiveMiniPlayerContentInset)
         }
         val floatingActionsMinInset =
             maxOf(navigationBottomInset, hiddenMiniPlayerBottomOffset) -
@@ -2091,6 +2116,15 @@ fun MetrolistApp(
                                                     val start = miniPlayerRailPadding().roundToPx()
                                                     val child = measurable.measure(constraints.offset(horizontal = -start))
                                                     layout(child.width + start, child.height) { child.placeRelative(start, 0) }
+                                                }.graphicsLayer {
+                                                    val progress = miniPlayerNavigationCollapseProgress
+                                                    scaleX = 1f - 0.58f * progress
+                                                    scaleY = 1f - 0.42f * progress
+                                                    transformOrigin =
+                                                        androidx.compose.ui.graphics.TransformOrigin(
+                                                            pivotFractionX = if (layoutDirection == LayoutDirection.Ltr) 1f else 0f,
+                                                            pivotFractionY = 1f,
+                                                        )
                                                 },
                                     )
                                 }
