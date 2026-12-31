@@ -612,7 +612,6 @@ fun MetrolistApp(
         var installedReleaseNotes by remember { mutableStateOf<GitHubRelease?>(null) }
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
-        val isPlayerExpanded = LocalPlayerExpanded.current
         val hasPendingUpdate =
             when (val state = appUpdateState) {
                 is AppUpdateState.Available,
@@ -642,17 +641,6 @@ fun MetrolistApp(
             }
             if (!wasUpdated || installedReleaseNotes != null || AppUpdateManager.releases.value.isNotEmpty()) {
                 Settings.shared.lastRunAppVersion = BuildConfig.VERSION_NAME
-            }
-        }
-
-        LaunchedEffect(pendingUpdatePrompt, currentRoute, isPlayerExpanded) {
-            val release = pendingUpdatePrompt ?: return@LaunchedEffect
-            if (currentRoute != Screen.Home || isPlayerExpanded) return@LaunchedEffect
-            // Never interrupt active listening. The prompt is shown once playback has stopped and Home is visible.
-            playbackViewModel.playerConnection.playbackActive().first { isActive -> !isActive }
-            if (currentRoute == Screen.Home && !isPlayerExpanded) {
-                updatePrompt = release
-                pendingUpdatePrompt = null
             }
         }
 
@@ -1252,6 +1240,16 @@ fun MetrolistApp(
                     }
 
                     val isPlayerExpanded = playerBottomSheetState.isExpanded
+                    LaunchedEffect(pendingUpdatePrompt, currentRoute, isPlayerExpanded) {
+                        val release = pendingUpdatePrompt ?: return@LaunchedEffect
+                        if (currentRoute != Screen.Home || isPlayerExpanded) return@LaunchedEffect
+                        // Wait off the UI thread until listening has stopped before presenting the update.
+                        playbackViewModel.playerConnection.playbackActive().first { isActive -> !isActive }
+                        if (currentRoute == Screen.Home && !isPlayerExpanded) {
+                            updatePrompt = release
+                            pendingUpdatePrompt = null
+                        }
+                    }
                     var lyricsVisible by remember { mutableStateOf(false) }
                     val hasActiveImport by remember {
                         PlaylistImportStatusManager.activeImport
