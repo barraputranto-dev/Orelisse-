@@ -226,7 +226,6 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
-import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.MiniPlayer
 import com.metrolist.shared.ui.components.PlaylistCollaborationDialogs
 import com.metrolist.shared.ui.components.PlaylistEditDialog
@@ -277,7 +276,9 @@ import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.collectWhilePlayerActive
 import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.AboutScreen
+import com.metrolist.shared.ui.screens.HomeBrowseFilter
 import com.metrolist.shared.ui.screens.HomeContent
+import com.metrolist.shared.ui.screens.orelisseHomeHeader
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.forOfflineMode
@@ -516,11 +517,14 @@ fun MobileApp(
     val inListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
     val isListenTogetherGuest = inListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     val homeListState = rememberLazyListState()
+    var homeSearchQuery by rememberSaveable { mutableStateOf("") }
+    var homeBrowseFilter by rememberSaveable { mutableStateOf(HomeBrowseFilter.ALL) }
     val visibleTabRoutes =
         buildList {
             if (Settings.shared.showBottomNavHome) add(MobileRoute.Home)
             if (Settings.shared.showBottomNavSearch) add(MobileRoute.Search)
             if (Settings.shared.showBottomNavLibrary) add(MobileRoute.Library)
+            add(MobileRoute.Settings())
             if (isEmpty()) add(MobileRoute.EasterEgg)
         }
     val defaultTab =
@@ -894,10 +898,10 @@ fun MobileApp(
                 MetrolistIcons.Filled.LibraryMusic,
             ),
             AdaptiveNavigationItem<MobileRoute>(
-                MobileRoute.EasterEgg,
-                stringResource(Res.string.mysterious_fourth_tab),
-                MetrolistIcons.Filled.QuestionMark,
-                MetrolistIcons.Filled.QuestionMark,
+                MobileRoute.Settings(),
+                "Settings",
+                MetrolistIcons.Outlined.Settings,
+                MetrolistIcons.Outlined.Settings,
             ),
         ).filter { it.key in visibleTabRoutes }
 
@@ -947,7 +951,8 @@ fun MobileApp(
                     (
                         selectedTab == MobileRoute.Home ||
                             selectedTab == MobileRoute.Library ||
-                            selectedTab == MobileRoute.EasterEgg
+                            selectedTab == MobileRoute.EasterEgg ||
+                            selectedTab is MobileRoute.Settings
                     )
             val showsMiniPlayer = playbackState.currentSong != null && currentRoute != MobileRoute.Wrapped
             val miniPlayerBackdrop = rememberContentBackdrop(Settings.shared.miniPlayerContentBlur && showsMiniPlayer)
@@ -983,12 +988,15 @@ fun MobileApp(
                     modifier = Modifier.consumeWindowInsets(PaddingValues(bottom = floatingContentInset)),
                     containerColor = MaterialTheme.colorScheme.surface,
                     topBar = {
-                        if (isTopLevelRoute) {
+                        if (isTopLevelRoute && selectedTab != MobileRoute.Home) {
                             TopAppBar(
                                 title = {
                                     when (selectedTab) {
-                                        MobileRoute.Home -> {
-                                            HomeTitle()
+                                        is MobileRoute.Settings -> {
+                                            Text(
+                                                text = "Settings",
+                                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                            )
                                         }
 
                                         MobileRoute.Library -> {
@@ -1269,7 +1277,27 @@ fun MobileApp(
                                                 listState = homeListState,
                                                 onLoadMore = homeViewModel::loadMoreSections,
                                                 modifier = Modifier.fillMaxSize(),
+                                                browseFilter = homeBrowseFilter,
+                                                browseQuery = homeSearchQuery,
                                                 header = { _ ->
+                                                    orelisseHomeHeader(
+                                                        recentSongs = homeState.recentlyPlayed,
+                                                        selectedFilter = homeBrowseFilter,
+                                                        onFilterChange = { homeBrowseFilter = it },
+                                                        query = homeSearchQuery,
+                                                        onQueryChange = { homeSearchQuery = it },
+                                                        onSearch = { query ->
+                                                            val submittedQuery = query.trim()
+                                                            if (submittedQuery.isNotEmpty()) {
+                                                                searchViewModel.searchQuery(submittedQuery)
+                                                            }
+                                                            selectTab(MobileRoute.Search)
+                                                        },
+                                                        onSongClick = ::openItem,
+                                                        onPlaySong = { song -> playbackController.play(song, listOf(song)) },
+                                                        onSeeAll = { open(MobileRoute.History) },
+                                                        isOffline = isOffline,
+                                                    )
                                                     if (isOffline && homeState.hasNoHomeContent()) {
                                                         item(key = "home_offline") {
                                                             Text(offlineHomeEmptyText(), Modifier.padding(24.dp))
@@ -1307,6 +1335,8 @@ fun MobileApp(
                                                             )
                                                         }
                                                     }
+                                                },
+                                                footer = {
                                                     item(key = "wrapped_card") {
                                                         WrappedHomeCard(
                                                             onClick = { open(MobileRoute.Wrapped) },

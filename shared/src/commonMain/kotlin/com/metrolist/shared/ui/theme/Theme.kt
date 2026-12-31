@@ -19,9 +19,7 @@ private val LightColors =
         onBackground = Color(0xFFF3EDEA),
         surface = Color(0xFF1E1A19),
         onSurface = Color(0xFFF3EDEA),
-        error = Color(0xFFB00020),
-        onError = Color.White,
-    )
+    ).withOrelissePalette()
 
 private val DarkColors =
     darkColorScheme(
@@ -33,9 +31,7 @@ private val DarkColors =
         onBackground = Color(0xFFF3EDEA),
         surface = Color(0xFF1E1A19),
         onSurface = Color(0xFFF3EDEA),
-        error = Color(0xFFCF6679),
-        onError = Color.Black,
-    )
+    ).withOrelissePalette()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

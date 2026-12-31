@@ -131,6 +131,8 @@ import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.stringResource
 
+enum class HomeBrowseFilter { ALL, MUSIC, ALBUMS, ARTISTS }
+
 enum class HomeShelfStyle {
     CAROUSEL,
     SONG_GRID,
@@ -217,12 +219,15 @@ fun HomeContent(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    browseFilter: HomeBrowseFilter = HomeBrowseFilter.ALL,
+    browseQuery: String = "",
     shelves: List<HomeShelf>? = null,
     onShowSurpriseMenu: (() -> Unit)? = null,
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
     onLoadMore: (() -> Unit)? = null,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     header: (LazyListScope.(horizontalShelves: Boolean) -> Unit)? = null,
+    footer: (LazyListScope.() -> Unit)? = null,
     shelfCache: HomeShelfCache? = null,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
@@ -252,6 +257,25 @@ fun HomeContent(
                 }
             }
 
+        val filteredShelves = remember(effectiveShelves, browseFilter, browseQuery) {
+            val normalizedQuery = browseQuery.trim()
+            effectiveShelves.mapNotNull { shelf ->
+                val matchingItems = shelf.items.filter { item ->
+                    val matchesType = when (browseFilter) {
+                        HomeBrowseFilter.ALL -> true
+                        HomeBrowseFilter.MUSIC -> item is SongItem
+                        HomeBrowseFilter.ALBUMS -> item is AlbumItem
+                        HomeBrowseFilter.ARTISTS -> item is ArtistItem
+                    }
+                    val matchesQuery = normalizedQuery.isBlank() ||
+                        item.title.contains(normalizedQuery, ignoreCase = true) ||
+                        (item is SongItem && item.artists.any { it.name.contains(normalizedQuery, ignoreCase = true) })
+                    matchesType && matchesQuery
+                }
+                shelf.copy(items = matchingItems).takeIf { matchingItems.isNotEmpty() }
+            }
+        }
+
         DragScrollableColumn(
             desktopScrollbar = true,
             state = listState,
@@ -263,7 +287,7 @@ fun HomeContent(
             header?.invoke(this, horizontalShelves)
 
             renderHomeShelves(
-                shelves = effectiveShelves,
+                shelves = filteredShelves,
                 shuffleLabel = text.shuffle,
                 onItemClick = onItemClick,
                 onVideoItemClick = onVideoItemClick,
@@ -290,6 +314,19 @@ fun HomeContent(
                 itemFadeOutSpec = itemFadeOutSpec,
             )
 
+            if (filteredShelves.isEmpty() && (browseFilter != HomeBrowseFilter.ALL || browseQuery.isNotBlank()) &&
+                !uiState.isLoading && !uiState.isContentLoading
+            ) {
+                item(key = "home_filter_empty") {
+                    Text(
+                        text = "No matching music found",
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
             if (uiState.isContentLoading || uiState.isLoadingMore) {
                 item(key = "home_content_loading") {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
@@ -305,6 +342,8 @@ fun HomeContent(
                     }
                 }
             }
+
+            footer?.invoke(this)
         }
 
         HomeRevalidationIndicator(
