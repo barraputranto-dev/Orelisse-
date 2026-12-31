@@ -407,10 +407,10 @@ fun <T> AdaptiveNavigationScaffold(
                                 },
                         ) {
                             AnimatedContent(
-                                targetState = navigationCollapsed,
+                                targetState = navigationCollapsed && navigationVisible,
                                 transitionSpec = {
                                     val collapseSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 320f)
-                                    val slideSpring = spring<Int>(dampingRatio = 0.9f, stiffness = 320f)
+                                    val slideSpring = spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 0.9f, stiffness = 320f)
                                     if (targetState) {
                                         (
                                             fadeIn(animationSpec = collapseSpring) +
