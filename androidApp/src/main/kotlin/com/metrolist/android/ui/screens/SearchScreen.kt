@@ -432,15 +432,8 @@ fun SearchScreen(
         if (initialQuery != null) onInitialQueryConsumed()
     }
 
-    LaunchedEffect(isQuerySubmitted, initialQuery, isTv, isPlayerExpanded) {
-        if (isTv || isPlayerExpanded) {
-            keyboardController?.hide()
-        } else if (!isQuerySubmitted && initialQuery.isNullOrBlank()) {
-            if (!searchViewModel.hasRequestedInitialFocus && query.isEmpty()) {
-                searchViewModel.hasRequestedInitialFocus = true
-                focusRequester.requestFocus()
-            }
-        }
+    LaunchedEffect(isTv, isPlayerExpanded) {
+        if (isTv || isPlayerExpanded) keyboardController?.hide()
     }
 
     LaunchedEffect(isQuerySubmitted) {
