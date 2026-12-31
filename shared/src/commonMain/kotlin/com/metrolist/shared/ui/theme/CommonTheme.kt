@@ -165,11 +165,17 @@ fun themeColorScheme(
             Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
             generatedColorScheme(DefaultThemeColor, isDark, style, contrast)
         }
-    return scheme.copy(
+    return scheme.withOrelissePalette()
+}
+
+/** Keeps every Material role inside Orelisse's warm graphite, obsidian, rose and brass palette. */
+fun ColorScheme.withOrelissePalette(): ColorScheme =
+    copy(
         primary = Color(0xFFC9757A),
         onPrimary = Color(0xFF121214),
         primaryContainer = Color(0xFF3D2526),
         onPrimaryContainer = Color(0xFFF8E6E6),
+        inversePrimary = Color(0xFF8F555A),
         secondary = Color(0xFFB5995A),
         onSecondary = Color(0xFF121214),
         secondaryContainer = Color(0xFF39301E),
@@ -182,18 +188,38 @@ fun themeColorScheme(
         onBackground = Color(0xFFF3EDEA),
         surface = Color(0xFF1E1A19),
         onSurface = Color(0xFFF3EDEA),
-        surfaceVariant = Color(0xFF292321),
-        onSurfaceVariant = Color(0xFFC9BDB8),
+        surfaceVariant = Color(0xFF29231F),
+        onSurfaceVariant = Color(0xFFBFAE8D),
+        inverseSurface = Color(0xFFF3EDEA),
+        inverseOnSurface = Color(0xFF1E1A19),
+        error = Color(0xFFC9757A),
+        onError = Color(0xFF121214),
+        errorContainer = Color(0xFF3D2526),
+        onErrorContainer = Color(0xFFF8E6E6),
+        outline = Color(0xFF8B7449),
+        outlineVariant = Color(0xFF51432D),
+        scrim = Color(0xCC0D0A0A),
         surfaceTint = Color(0xFFC9757A),
-        outline = Color(0xFF8E7772),
-        outlineVariant = Color(0xFF51413E),
-        surfaceBright = Color(0xFF39302F),
+        surfaceBright = Color(0xFF3B3021),
         surfaceDim = Color(0xFF171415),
         surfaceContainerLowest = Color(0xFF151314),
-        surfaceContainerLow = Color(0xFF1A1717),
+        surfaceContainerLow = Color(0xFF1B1715),
         surfaceContainer = Color(0xFF1E1A19),
-        surfaceContainerHigh = Color(0xFF282120),
-        surfaceContainerHighest = Color(0xFF332927),
+        surfaceContainerHigh = Color(0xFF2A211F),
+        surfaceContainerHighest = Color(0xFF342723),
+        primaryFixed = Color(0xFFF0D7D8),
+        primaryFixedDim = Color(0xFFE3B8BA),
+        onPrimaryFixed = Color(0xFF3D2526),
+        onPrimaryFixedVariant = Color(0xFF69464A),
+        secondaryFixed = Color(0xFFECE1C6),
+        secondaryFixedDim = Color(0xFFDED0AE),
+        onSecondaryFixed = Color(0xFF332914),
+        onSecondaryFixedVariant = Color(0xFF5B4A28),
+        tertiaryFixed = Color(0xFFECE1C6),
+        tertiaryFixedDim = Color(0xFFDED0AE),
+        onTertiaryFixed = Color(0xFF332914),
+        onTertiaryFixedVariant = Color(0xFF5B4A28),
+        shadow = Color(0xFF090809),
     )
 }
 
