@@ -494,7 +494,7 @@ object HomeShelfBuilder {
                 }
             val rank =
                 if (enriched.key == "speed_dial") {
-                    -1
+                    sourceSections.size + 2
                 } else if (enriched.style == HomeShelfStyle.MOOD_AND_GENRES) {
                     sourceSections.size + 1
                 } else {
