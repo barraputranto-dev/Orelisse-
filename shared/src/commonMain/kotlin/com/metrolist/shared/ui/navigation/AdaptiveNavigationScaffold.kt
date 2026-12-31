@@ -13,6 +13,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -397,24 +399,77 @@ fun <T> AdaptiveNavigationScaffold(
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
                     }
                     if (floatingBar) {
-                        // Report zero height while the bar is hidden.
+                        // Anchor both states to the Home side so the bar contracts left instead of snapping to center.
                         Box(
                             modifier =
-                                Modifier.align(Alignment.BottomCenter).onSizeChanged { size ->
+                                Modifier.align(Alignment.BottomStart).onSizeChanged { size ->
                                     onFloatingNavigationOccupiedHeightChanged(with(density) { size.height.toDp() })
                                 },
                         ) {
-                            if (navigationCollapsed) {
-                                this@Column.AnimatedVisibility(
-                                    visible = navigationVisible,
-                                    enter = fadeIn() + scaleIn(initialScale = 0.72f),
-                                    exit = fadeOut() + scaleOut(targetScale = 0.72f),
-                                ) {
+                            AnimatedContent(
+                                targetState = navigationCollapsed,
+                                transitionSpec = {
+                                    val collapseSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 320f)
+                                    val slideSpring = spring<Int>(dampingRatio = 0.9f, stiffness = 320f)
+                                    if (targetState) {
+                                        (
+                                            fadeIn(animationSpec = collapseSpring) +
+                                                scaleIn(
+                                                    initialScale = 0.88f,
+                                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f),
+                                                    animationSpec = collapseSpring,
+                                                ) +
+                                                slideInHorizontally(
+                                                    initialOffsetX = { width -> width / 3 },
+                                                    animationSpec = slideSpring,
+                                                )
+                                        ) togetherWith (
+                                            fadeOut(animationSpec = tween(100)) +
+                                                scaleOut(
+                                                    targetScale = 0.9f,
+                                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f),
+                                                    animationSpec = collapseSpring,
+                                                ) +
+                                                slideOutHorizontally(
+                                                    targetOffsetX = { width -> -width / 12 },
+                                                    animationSpec = slideSpring,
+                                                )
+                                        )
+                                    } else {
+                                        (
+                                            fadeIn(animationSpec = collapseSpring) +
+                                                scaleIn(
+                                                    initialScale = 0.94f,
+                                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f),
+                                                    animationSpec = collapseSpring,
+                                                ) +
+                                                slideInHorizontally(
+                                                    initialOffsetX = { width -> -width / 12 },
+                                                    animationSpec = slideSpring,
+                                                )
+                                        ) togetherWith (
+                                            fadeOut(animationSpec = tween(100)) +
+                                                scaleOut(
+                                                    targetScale = 0.88f,
+                                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 1f),
+                                                    animationSpec = collapseSpring,
+                                                ) +
+                                                slideOutHorizontally(
+                                                    targetOffsetX = { width -> width / 3 },
+                                                    animationSpec = slideSpring,
+                                                )
+                                        )
+                                    }
+                                },
+                                contentAlignment = Alignment.BottomStart,
+                                label = "floatingNavigationCollapse",
+                            ) { collapsed ->
+                                if (collapsed) {
                                     Surface(
                                         modifier =
                                             Modifier
-                                                .padding(bottom = 8.dp)
-                                                .size(48.dp)
+                                                .padding(start = 16.dp, bottom = 8.dp)
+                                                .size(52.dp)
                                                 .clickable(onClick = onExpandNavigation),
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -428,17 +483,18 @@ fun <T> AdaptiveNavigationScaffold(
                                             )
                                         }
                                     }
+                                } else {
+                                    FloatingNavigation(
+                                        items = visibleItems,
+                                        selectedKey = selectedKey,
+                                        onSelect = onSelect,
+                                        navigationVisible = navigationVisible,
+                                        separateKey = floatingSeparateKey,
+                                        itemModifier = itemModifier,
+                                        onBarHeightChanged = onFloatingNavigationHeightChanged,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
                                 }
-                            } else {
-                                FloatingNavigation(
-                                    items = visibleItems,
-                                    selectedKey = selectedKey,
-                                    onSelect = onSelect,
-                                    navigationVisible = navigationVisible,
-                                    separateKey = floatingSeparateKey,
-                                    itemModifier = itemModifier,
-                                    onBarHeightChanged = onFloatingNavigationHeightChanged,
-                                )
                             }
                         }
                     }
