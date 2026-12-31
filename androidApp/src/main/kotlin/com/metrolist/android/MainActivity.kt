@@ -1,5 +1,8 @@
 package com.metrolist.android
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -9,6 +12,8 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.os.Trace
 import android.util.Log
+import android.view.View
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -136,6 +141,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_WIDGET_TARGET = "com.metrolist.music.action.OPEN_WIDGET_TARGET"
         const val EXTRA_WIDGET_TARGET_TYPE = "widget_target_type"
         const val EXTRA_WIDGET_TARGET_ID = "widget_target_id"
+        private const val SPLASH_ANIMATION_MIN_DURATION_MS = 1_000L
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -164,9 +170,14 @@ class MainActivity : ComponentActivity() {
         }
         var splashReleased = false
         try {
-            installSplashScreen().setKeepOnScreenCondition {
+            val splashScreen = installSplashScreen()
+            splashScreen.setKeepOnScreenCondition {
                 val now = SystemClock.elapsedRealtime()
-                val keep = startupPresentation.keepSplash(now, app.startup.isReady, recovery.isRecovering, app.restoringBackup)
+                val keepForStartup =
+                    startupPresentation.keepSplash(now, app.startup.isReady, recovery.isRecovering, app.restoringBackup)
+                val keepForLogoAnimation =
+                    !recovery.isRecovering && !app.restoringBackup && now - startedAt < SPLASH_ANIMATION_MIN_DURATION_MS
+                val keep = keepForStartup || keepForLogoAnimation
                 if (!keep && !splashReleased) {
                     splashReleased = true
                     endStartupTrace()
@@ -178,6 +189,20 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 keep
+            }
+            splashScreen.setOnExitAnimationListener { splashView ->
+                ObjectAnimator.ofFloat(splashView.view, View.ALPHA, 0f).apply {
+                    duration = 220L
+                    interpolator = DecelerateInterpolator()
+                    addListener(
+                        object : AnimatorListenerAdapter() {
+                            override fun onAnimationEnd(animation: Animator) {
+                                splashView.remove()
+                            }
+                        },
+                    )
+                    start()
+                }
             }
         } catch (error: Throwable) {
             recovery.capture(error)

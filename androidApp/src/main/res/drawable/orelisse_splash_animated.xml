@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/orelisse_splash_mark">
+    <target android:name="barShort" android:animation="@animator/orelisse_splash_bar_short" />
+    <target android:name="barMedium" android:animation="@animator/orelisse_splash_bar_medium" />
+    <target android:name="barTall" android:animation="@animator/orelisse_splash_bar_tall" />
+    <target android:name="barMidShort" android:animation="@animator/orelisse_splash_bar_mid_short" />
+</animated-vector>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:name="barShort"
+        android:pivotX="28"
+        android:pivotY="82"
+        android:scaleY="1">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M24,62.5L31,60.5C32.8,60 34,61.2 34,63V78C34,80.2 32.2,82 30,82H25C22.8,82 21,80.2 21,78V66.4C21,64.5 22.2,63.1 24,62.5Z" />
+    </group>
+    <group
+        android:name="barMedium"
+        android:pivotX="45"
+        android:pivotY="82"
+        android:scaleY="1">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M41,50.5L48,48.5C49.8,48 51,49.2 51,51V78C51,80.2 49.2,82 47,82H42C39.8,82 38,80.2 38,78V54.4C38,52.5 39.2,51.1 41,50.5Z" />
+    </group>
+    <group
+        android:name="barTall"
+        android:pivotX="62"
+        android:pivotY="82"
+        android:scaleY="1">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M58,31.5L65,29.5C66.8,29 68,30.2 68,32V78C68,80.2 66.2,82 64,82H59C56.8,82 55,80.2 55,78V35.4C55,33.5 56.2,32.1 58,31.5Z" />
+    </group>
+    <group
+        android:name="barMidShort"
+        android:pivotX="79"
+        android:pivotY="82"
+        android:scaleY="1">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M75,42.5L82,40.5C83.8,40 85,41.2 85,43V78C85,80.2 83.2,82 81,82H76C73.8,82 72,80.2 72,78V46.4C72,44.5 73.2,43.1 75,42.5Z" />
+    </group>
+</vector>
