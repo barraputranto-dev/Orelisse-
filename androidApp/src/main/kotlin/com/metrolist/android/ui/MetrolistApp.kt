@@ -608,9 +608,11 @@ fun MetrolistApp(
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 
         var updatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
+        var pendingUpdatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
         var installedReleaseNotes by remember { mutableStateOf<GitHubRelease?>(null) }
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
+        val isPlayerExpanded = LocalPlayerExpanded.current
         val hasPendingUpdate =
             when (val state = appUpdateState) {
                 is AppUpdateState.Available,
@@ -630,70 +632,27 @@ fun MetrolistApp(
             val available =
                 AppUpdateManager.checkAtStartup(
                     context = context,
-                    networkEnabled = Settings.shared.checkForUpdates,
+                    networkEnabled = true,
                 )
-            if (available == null) {
-                Settings.shared.updatePromptVersion = ""
-                Settings.shared.launchesSinceUpdatePrompt = 0
-            } else if (Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context)) {
-                updateScope.launch {
-                    AppUpdateManager.autoInstall(
-                        context,
-                        available,
-                        playbackViewModel.playerConnection.playbackActive(),
-                    )
-                }
-            } else if (Settings.shared.updatePromptVersion != available.updateKey) {
-                Settings.shared.updatePromptVersion = available.updateKey
-                Settings.shared.launchesSinceUpdatePrompt = 0
-                updatePrompt = available
-            } else {
-                val launches = Settings.shared.launchesSinceUpdatePrompt + 1
-                if (launches >= 2) {
-                    updatePrompt = available
-                    Settings.shared.launchesSinceUpdatePrompt = 0
-                } else {
-                    Settings.shared.launchesSinceUpdatePrompt = launches
-                }
-            }
+            pendingUpdatePrompt = available
             if (wasUpdated) {
                 installedReleaseNotes =
                     AppUpdateManager.pendingReleaseForInstalledVersion()
                         ?: AppUpdateManager.releaseForInstalledVersion()
             }
-            if (!BuildConfig.UPDATER_ENABLED || !wasUpdated || installedReleaseNotes != null ||
-                AppUpdateManager.releases.value.isNotEmpty()
-            ) {
+            if (!wasUpdated || installedReleaseNotes != null || AppUpdateManager.releases.value.isNotEmpty()) {
                 Settings.shared.lastRunAppVersion = BuildConfig.VERSION_NAME
             }
         }
 
-        LaunchedEffect(Unit) {
-            // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
-            val pending =
-                when (val state = AppUpdateManager.state.value) {
-                    is AppUpdateState.Downloading -> state.release
-                    is AppUpdateState.Downloaded -> state.release
-                    else -> null
-                }
-            if (pending != null && AppUpdateManager.isBackgroundUpdate(pending)) {
-                updateScope.launch {
-                    AppUpdateManager.autoInstall(context, pending, playbackViewModel.playerConnection.playbackActive())
-                }
-            }
-            // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
-            while (true) {
-                delay(1.hours)
-                if (!Settings.shared.checkForUpdates) continue
-                AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
-                    updateScope.launch {
-                        AppUpdateManager.autoInstall(
-                            context,
-                            release,
-                            playbackViewModel.playerConnection.playbackActive(),
-                        )
-                    }
-                }
+        LaunchedEffect(pendingUpdatePrompt, currentRoute, isPlayerExpanded) {
+            val release = pendingUpdatePrompt ?: return@LaunchedEffect
+            if (currentRoute != Screen.Home || isPlayerExpanded) return@LaunchedEffect
+            // Never interrupt active listening. The prompt is shown once playback has stopped and Home is visible.
+            playbackViewModel.playerConnection.playbackActive().first { isActive -> !isActive }
+            if (currentRoute == Screen.Home && !isPlayerExpanded) {
+                updatePrompt = release
+                pendingUpdatePrompt = null
             }
         }
 
@@ -705,7 +664,7 @@ fun MetrolistApp(
                 title = { Text(stringResource(Res.string.updates_available_title, release.version)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(Res.string.updates_available_message))
+                        Text("Terpasang: ${AppUpdateManager.currentVersion}  •  Versi baru: ${release.version}")
                         Text(
                             text = stringResource(Res.string.updates_changelog_preview),
                             style = MaterialTheme.typography.titleSmall,
