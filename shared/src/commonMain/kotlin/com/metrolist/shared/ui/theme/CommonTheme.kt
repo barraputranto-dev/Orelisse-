@@ -219,7 +219,6 @@ fun ColorScheme.withOrelissePalette(): ColorScheme =
         tertiaryFixedDim = Color(0xFFDED0AE),
         onTertiaryFixed = Color(0xFF332914),
         onTertiaryFixedVariant = Color(0xFF5B4A28),
-        shadow = Color(0xFF090809),
     )
 }
 
