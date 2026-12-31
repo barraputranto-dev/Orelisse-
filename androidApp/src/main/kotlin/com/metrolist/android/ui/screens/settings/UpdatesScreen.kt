@@ -675,6 +675,17 @@ fun UpdateDetailsScreen(
                         ) {
                             Text(stringResource(if (crashRecovery) Res.string.crash_updates_retry else Res.string.updates_retry))
                         }
+                        if (release != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    context.startActivitySafely(Intent(Intent.ACTION_VIEW, release.htmlUrl.toUri()))
+                                },
+                                modifier = buttonModifier,
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text("Buka halaman rilis")
+                            }
+                        }
                     }
                 }
 
