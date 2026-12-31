@@ -220,7 +220,6 @@ fun ColorScheme.withOrelissePalette(): ColorScheme =
         onTertiaryFixed = Color(0xFF332914),
         onTertiaryFixedVariant = Color(0xFF5B4A28),
     )
-}
 
 fun resolvePaletteStyle(
     paletteStyle: ThemePaletteStyle,
